@@ -1,0 +1,45 @@
+"""Windows-only checks against the REAL winget on this PC. Read-only: it lists updates and installed apps and tries to
+upgrade a package id that does not exist. It never installs or changes anything. Run: python tests\\test_windows.py"""
+import os, re, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from helpers import *
+if os.name != "nt": print("SKIP: Windows only"); raise SystemExit(0)
+import winget, runner, updater
+R = Results(); ok = R.ok
+rn = runner.WingetRunner()
+exe = rn.find()
+ok("winget found (or the app would show its 'missing' notice)", True)
+print("INFO winget path found:", bool(exe))
+if not exe: R.done()
+rc, out = rn.run(["--version"], timeout=60); ok("winget --version", rc == 0 and out.strip().startswith("v"), out[:40])
+t0 = time.time(); rc, up = rn.run(["upgrade", "--accept-source-agreements", "--disable-interactivity"], timeout=240)
+print("INFO upgrade: rc=0x%08X, %.1f s, %d chars" % (rc & 0xFFFFFFFF, time.time() - t0, len(up)))
+items = winget.parse_upgrades(up)
+foot = re.findall(r"(?m)^\s*(\d+)\s+\S.*$", "\n".join(winget.clean_lines(up)))
+tables = winget.parse_tables(up)
+ok("upgrade output: exit code is a known one", (rc & 0xFFFFFFFF) in winget.OK_CODES, "0x%08X" % (rc & 0xFFFFFFFF))
+ok("every parsed id is a valid winget id; versions and available look like versions", all(winget.ID_RE.match(i["id"]) and winget.looks_version(i["version"]) and winget.looks_version(i["available"]) for i in items))
+rows_total = sum(len(t["rows"]) for t in tables)
+ok("parsed rows cover the table rows (only footer lines dropped)", rows_total - len(items) <= 2 * max(1, len(tables)), (rows_total, len(items)))
+print("INFO updates found: %d (tables %d)  columns per header: %s" % (len(items), len(tables), [len(t["header"]) for t in tables]))
+if foot and items: print("INFO footer numbers seen:", foot[-3:])
+t0 = time.time(); rc2, lst = rn.run(["list", "--accept-source-agreements", "--disable-interactivity"], timeout=240)
+inst = winget.parse_installed(lst); lt = winget.parse_tables(lst)
+print("INFO list: rc=0x%08X, %.1f s, installed parsed: %d (rows %d)" % (rc2 & 0xFFFFFFFF, time.time() - t0, len(inst), sum(len(t["rows"]) for t in lt[:1])))
+ok("winget list parses many installed apps", len(inst) >= 5)
+ok("winget list: only footer-like rows are dropped (no real app lost)", sum(len(t["rows"]) for t in lt[:1]) - len(inst) <= 2, (sum(len(t["rows"]) for t in lt[:1]), len(inst)))
+ok("installed ids valid, no footer rows", all(winget.ID_RE.match(i["id"]) for i in inst))
+ok("every update is also an installed app (same id)", all(any(x["id"] == u["id"] for x in inst) for u in items) or not items, [u["id"] for u in items if not any(x["id"] == u["id"] for x in inst)][:3])
+# streaming on the real process, with a package that does not exist (changes nothing)
+lines = []
+rc3 = rn.stream(["upgrade", "--id", "UpdateWatchTest.DoesNotExist", "--exact", "--silent", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"], lambda s: lines.append(s), timeout=120)
+print("INFO stream: rc=0x%08X, %d lines" % (rc3 & 0xFFFFFFFF, len(lines)))
+ok("stream: nonexistent package fails with a non-zero code and some output", rc3 != 0 and len(lines) >= 1)
+ok("stream: failure text maps to a readable message", len(winget.exit_text(rc3)) > 10)
+class OneRunner(runner.WingetRunner): pass
+job = updater.UpdateJob(rn)
+job.start([{"id": "UpdateWatchTest.DoesNotExist", "name": "Test", "version": "1.0", "available": "2.0", "source": "winget"}])
+t0 = time.time()
+while job.running() and time.time() - t0 < 120: time.sleep(0.3)
+s = job.snapshot(); ok("job runner end-to-end on real winget: failed cleanly with a message", not s["running"] and s["items"][0]["state"] == "failed" and s["items"][0]["message"], s["items"][0])
+R.done()

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="app-token" content="__APP_TOKEN__">
+  <title>UpdateWatch</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="app.css">
+  <script src="core.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="name">UpdateWatch</div><p class="subtitle">App updates via winget</p></div>
+      <nav aria-label="Sections"><ul class="nav-list">
+        <li><button type="button" class="nav-btn active" data-view="updates">Updates <span class="count" id="n-updates"></span></button></li>
+        <li><button type="button" class="nav-btn" data-view="installed">Installed apps</button></li>
+        <li><button type="button" class="nav-btn" data-view="ignored">Ignore list <span class="count" id="n-ignored"></span></button></li>
+        <li><button type="button" class="nav-btn" data-view="about">Settings &amp; about</button></li>
+      </ul></nav>
+      <div class="side-status" role="status" aria-live="polite"><div class="label">Status</div><div id="side-text" class="small muted">Starting…</div></div>
+      <div class="settings-block">
+        <label for="theme">Theme</label>
+        <select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="green">Green</option><option value="amber">Amber</option><option value="blue">Blue</option><option value="mono">Mono</option></select>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="topbar"><h1 id="view-title">Updates</h1><div id="status" class="status" role="status" aria-live="polite"></div></header>
+      <section id="view" class="view">
+
+        <div id="v-updates" class="stack">
+          <div id="banners" class="stack tight"></div>
+          <div id="cards" class="cards"></div>
+          <div id="job" class="panel" hidden></div>
+          <div class="toolbar">
+            <input type="search" id="q" class="wide grow" placeholder="Filter by name or id…" aria-label="Filter updates" autocomplete="off" spellcheck="false" maxlength="200">
+            <label class="check"><input type="checkbox" id="f-ign"> Show ignored</label>
+            <button type="button" id="btn-check">Check now</button>
+            <button type="button" id="btn-all">Update all</button>
+            <button type="button" id="btn-sel" class="primary" disabled>Update selected</button>
+          </div>
+          <div class="panel table-panel"><div class="table-wrap">
+            <table class="data">
+              <thead><tr><th class="c-ck"><input type="checkbox" id="ck-all" aria-label="Select all"></th><th>App</th><th class="c-ver">Installed</th><th class="c-ver">Available</th><th class="c-src">Source</th><th class="c-act"></th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+            <div id="empty" class="empty muted center" hidden></div>
+          </div></div>
+          <p class="small muted" id="count"></p>
+        </div>
+
+        <div id="v-installed" class="stack" hidden>
+          <div class="toolbar">
+            <input type="search" id="iq" class="wide grow" placeholder="Filter installed apps…" aria-label="Filter installed apps" autocomplete="off" spellcheck="false" maxlength="200">
+            <button type="button" id="btn-iload">Reload list</button>
+          </div>
+          <div class="panel table-panel"><div class="table-wrap">
+            <table class="data"><thead><tr><th>App</th><th>Id</th><th class="c-ver">Version</th><th class="c-ver">Update</th><th class="c-src">Source</th></tr></thead><tbody id="irows"></tbody></table>
+            <div id="iempty" class="empty muted center">Loading the installed apps from winget…</div>
+          </div></div>
+          <p class="small muted" id="icount"></p>
+        </div>
+
+        <div id="v-ignored" class="stack" hidden>
+          <div class="panel">
+            <h2>Ignore list</h2>
+            <p class="small muted">Ignored apps never show up as updates and are skipped by “Update all”. “Skip this version” only hides that one release; the next release shows again.</p>
+            <ul id="ign-list" class="ex-list"></ul>
+          </div>
+        </div>
+
+        <div id="v-about" class="stack" hidden>
+          <div class="panel">
+            <h2>Settings</h2>
+            <div class="row">
+              <label class="field"><span>Check for updates</span>
+                <select id="o-hours"><option value="0">Only when I click “Check now”</option><option value="6">Every 6 hours while open</option><option value="12">Every 12 hours while open</option><option value="24">Every day while open</option></select></label>
+            </div>
+            <label class="check"><input type="checkbox" id="o-unknown"> Include apps whose installed version winget cannot read (<code>--include-unknown</code>)</label>
+            <p class="small muted" id="winget-info"></p>
+          </div>
+          <div class="panel">
+            <h2>How it works</h2>
+            <ul class="plain">
+              <li>UpdateWatch runs <code>winget upgrade</code> and reads the table it prints. It works with any display language and window width.</li>
+              <li>Updating an app runs <code>winget upgrade --id &lt;id&gt; --exact --silent</code> for that app only, one app after another, after you confirm. Some installers show a Windows permission (UAC) prompt or close the app first.</li>
+              <li>“Stop after current” never kills an installer half-way: the running app finishes and the rest are skipped.</li>
+              <li>Nothing is sent anywhere except what winget itself contacts. UpdateWatch only listens on this PC (127.0.0.1). Settings: <code id="data-dir"></code></li>
+            </ul>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

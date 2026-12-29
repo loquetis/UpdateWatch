@@ -1,0 +1,75 @@
+name: Bug report
+description: Report a problem with UpdateWatch
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please fill in as much as you can.
+        Do not use this form for security issues; see the security policy instead.
+  - type: input
+    id: version
+    attributes:
+      label: UpdateWatch version
+      description: Shown in Settings & about, or in the README / release you installed.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS / platform
+      description: Windows edition and version, plus architecture if you know it.
+      placeholder: "Windows 11 24H2, x64"
+    validations:
+      required: true
+  - type: input
+    id: winget
+    attributes:
+      label: winget version
+      description: Output of `winget --version`, if winget is installed.
+      placeholder: "v1.9.x"
+    validations:
+      required: false
+  - type: dropdown
+    id: install
+    attributes:
+      label: How are you running UpdateWatch?
+      options:
+        - UpdateWatch.exe
+        - From source (python launcher.py)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you click or run, in order?
+      placeholder: |
+        1. Start UpdateWatch
+        2. Click Check now
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: Paste relevant lines from `%APPDATA%\UpdateWatch\updatewatch.log` and attach screenshots if they help. Remove anything private.
+      render: shell
+    validations:
+      required: false

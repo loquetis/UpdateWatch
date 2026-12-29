@@ -1,0 +1,54 @@
+name: Feature request
+description: Suggest an idea or improvement for UpdateWatch
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement. Describe the problem and the change you would like.
+  - type: input
+    id: version
+    attributes:
+      label: UpdateWatch version
+      description: Optional. The version you are using, if this relates to current behavior.
+      placeholder: "1.0.0"
+    validations:
+      required: false
+  - type: input
+    id: os
+    attributes:
+      label: OS / platform
+      description: Optional. Windows edition and version, if the idea is platform-specific.
+      placeholder: "Windows 11 24H2, x64"
+    validations:
+      required: false
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is missing or hard to do today?
+      placeholder: "When I ..., I cannot ..."
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What should UpdateWatch do instead?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways you have tried to solve this, if any.
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Screenshots, winget output, or other details.
+    validations:
+      required: false

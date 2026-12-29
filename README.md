@@ -11,3 +11,7 @@ Shows which installed apps have updates (through `winget`) and installs the ones
 - **Run:** `UpdateWatch.exe` (add `--no-window` for server only, `--port N`). Build: `build.ps1` (PyInstaller one-file, windowed, icon + version info; edit the venv path at the top).
 - **Tests:** `python tests/test_engine.py`, `tests/test_server.py`, `tests/uitest.py` (Playwright), `tests/test_should_exit.py`, `tests/test_single_instance.py`; `tests/test_windows.py` runs read-only against the real winget on Windows.
 - **Not code-signed.** SmartScreen may warn.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report bugs, suggest features, and open pull requests. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
